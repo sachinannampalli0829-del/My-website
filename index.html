@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QuickPay – Recharge & Bill Payments</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Inter', sans-serif;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f62fe, #007bff);
+      color: white;
+      text-align: center;
+      padding: 60px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      animation: fadeIn 2s ease-out;
+    }
+
+    header p {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      animation: fadeIn 2.5s ease-out;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Payment form styles */
+    .form-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-top: 40px;
+      transition: transform 0.3s ease;
+    }
+
+    .form-box:hover {
+      transform: scale(1.02);
+    }
+
+    .form-box h2 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 30px;
+      color: #007bff;
+      animation: slideIn 1s ease-out;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 15px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: #0f62fe;
+      box-shadow: 0 0 5px rgba(15, 98, 254, 0.3);
+    }
+
+    .pay-btn {
+      width: 100%;
+      padding: 15px;
+      background-color: #007bff;
+      border-radius: 10px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .pay-btn:hover {
+      background-color: #0056d4;
+      transform: scale(1.05);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #777;
+      font-size: 0.9rem;
+      margin-top: 60px;
+      background: #fff;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Animation Keyframes */
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideIn {
+      0% {
+        transform: translateY(-50px);
+      }
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 2.2rem;
+      }
+
+      .form-box {
+        padding: 20px;
+      }
+    }
+
+    .verified {
+      color: green;
+      font-size: 1.2rem;
+      display: none;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QuickPay – Recharge & Bill Payments</h1>
+  <p>One-stop solution for all your bill payments. Secure, fast, and simple.</p>
+</header>
+
+<div class="container">
+  <!-- Payment Form -->
+  <div class="form-box" id="paymentForm">
+    <h2 id="serviceTitle">Select Service to Pay</h2>
+
+    <div class="form-group">
+      <label for="serviceDropdown">Select Service</label>
+      <select id="serviceDropdown" onchange="serviceChanged()">
+        <option value="">-- Select Service --</option>
+        <option value="Mobile Recharge">Mobile Recharge</option>
+        <option value="DTH Recharge">DTH Recharge</option>
+        <option value="Electricity Bill">Electricity Bill</option>
+        <option value="Credit Card to Bank Transfer">Credit Card to Bank</option>
+      </select>
+    </div>
+
+    <!-- Mobile Recharge Section -->
+    <div id="mobileRechargeSection" style="display:none;">
+      <div class="form-group">
+        <label for="providerDropdown">Select Provider</label>
+        <select id="providerDropdown" onchange="loadRechargePlans()">
+          <option value="">-- Select Provider --</option>
+          <option value="Jio">Jio</option>
+          <option value="Airtel">Airtel</option>
+          <option value="Vodafone">Vodafone</option>
+          <option value="Idea">Idea</option>
+        </select>
+      </div>
+
+      <!-- Recharge Plans Section -->
+      <div id="rechargePlans" style="display:none;">
+        <h3>Select Recharge Plan</h3>
+        <div id="plansContainer"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Number -->
+    <div class="form-group">
+      <label for="accountNumber" id="accountLabel">Mobile Number</label>
+      <input type="text" id="accountNumber" placeholder="Enter mobile number">
+    </div>
+
+    <div class="form-group">
+      <label for="amount">Amount (₹)</label>
+      <input type="number" id="amount" placeholder="Enter amount">
+    </div>
+
+    <div class="form-group">
+      <label for="cardNumber">Card Number</label>
+      <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456">
+    </div>
+
+    <div class="form-group">
+      <label for="expiryDate">Expiry Date</label>
+      <input type="text" id="expiryDate" placeholder="MM / YY">
+    </div>
+
+    <div class="form-group">
+      <label for="cvv">CVV</label>
+      <input type="password" id="cvv" placeholder="***">
+    </div>
+
+    <!-- Transfer Method (ONLY for Credit Card to Bank) -->
+    <div id="transferMethodSection" style="display:none;">
+
+      <div class="form-group">
+        <label>Transfer Method</label>
+        <select id="transferMethod" onchange="toggleTransferFields()">
+          <option value="bank">Bank Account</option>
+          <option value="upi">UPI ID</option>
+        </select>
+      </div>
+
+      <!-- Bank Account Fields -->
+      <div class="form-group" id="bankAccountFields">
+        <label for="accountHolderName">Account Holder Name</label>
+        <input type="text" id="accountHolderName" placeholder="Enter account holder name">
+
+        <label for="accountNumber">Bank Account Number</label>
+        <input type="text" id="accountNumber" placeholder="Enter bank account number">
+
+        <label for="ifscCode">IFSC Code</label>
+        <input type="text" id="ifscCode" placeholder="Enter IFSC code">
+      </div>
+
+      <!-- UPI ID -->
+      <div class="form-group" id="upiFields" style="display:none;">
+        <label>UPI ID</label>
+        <input type="text" placeholder="example@upi" id="upiId">
+        <div id="receiverPhoneField">
+          <label>Receiver Phone No</label>
+          <input type="text" id="receiverPhone" placeholder="Receiver's phone number">
+        </div>
+        <span id="upiVerified" class="verified">✔ Verified</span>
+      </div>
+
+    </div>
+
+    <button class="pay-btn" id="payButton">Pay Securely</button>
+  </div>
+</div>
+
+<footer>
+  © 2026 QuickPay. Secure payments powered by trusted gateways.
+</footer>
+
+<script>
+  function serviceChanged() {
+    const service = document.getElementById("serviceDropdown").value;
+    const transferSection = document.getElementById("transferMethodSection");
+    const mobileSection = document.getElementById("mobileRechargeSection");
+    const payButton = document.getElementById("payButton");
+    const accountLabel = document.getElementById("accountLabel");
+
+    if (service === "Mobile Recharge") {
+      mobileSection.style.display = "block";
+      payButton.innerText = "Recharge Now";
+      accountLabel.innerText = "Mobile Number";  // Change label to Mobile Number
+    } else {
+      mobileSection.style.display = "none";
+      transferSection.style.display = "none";
+      payButton.innerText = "Pay Securely";
+    }
+
+    if (service === "Credit Card to Bank Transfer") {
+      transferSection.style.display = "block";
+      payButton.innerText = "Transfer from Credit Card";
+    } else {
+      transferSection.style.display = "none";
+      payButton.innerText = "Pay Securely";
+    }
+  }
+
+  function toggleTransferFields() {
+    const method = document.getElementById("transferMethod").value;
+    document.getElementById("bankAccountFields").style.display =
+      method === "bank" ? "block" : "none";
+    document.getElementById("upiFields").style.display =
+      method === "upi" ? "block" : "none";
+  }
+
+  // UPI ID Verification - Shows checkmark when a valid UPI ID is entered
+  document.getElementById("upiId").addEventListener("input", function() {
+    const upiId = this.value;
+    const verifyButton = document.getElementById("upiVerified");
+
+    // Assuming a simple check for @upi suffix for validation
+    if (upiId.includes("@upi")) {
+      verifyButton.style.display = "inline";  // Show verified mark
+    } else {
+      verifyButton.style.display = "none";   // Hide verified mark
+    }
+  });
+
+  window.onload = serviceChanged;
+</script>
+
+</body>
+</html>
